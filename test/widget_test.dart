@@ -332,6 +332,51 @@ void main() {
     expect(find.text('6'), findsOneWidget); // 6 L
   });
 
+  testWidgets('Şanzıman tork ve yağlama bilgisi: Canlı Tork Değerini Hesapla sekmesi', (tester) async {
+    await tester.pumpWidget(const PolatApp());
+
+    await _openHomeTile(tester, 'Şanzıman Tork ve Yağlama Bilgisi');
+    // Seçim yokken sekme düğmesi görünmez.
+    expect(find.text('Canlı Tork Değerini Hesapla'), findsNothing);
+
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('ZS619LX/59'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ZS619LX/59'));
+    await tester.pumpAndSettle();
+    expect(find.text('10.400'), findsOneWidget); // 10400 Nm
+
+    await tester.tap(find.text('Canlı Tork Değerini Hesapla'));
+    await tester.pumpAndSettle();
+
+    // Limit seçilen şanzımandan, oran adından (59) gelir; diğerleri HTML başlangıç değerleridir.
+    // 240,4 Nm · %50 · oran 59 · verim %95 -> motor 120,2 Nm, çıkış 6.737 Nm, kullanım %64,8, limit %77,2
+    await tester.scrollUntilVisible(
+      find.text('Şanzıman çıkış momenti'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('64,8%'), findsOneWidget);
+    expect(find.text('77,2%'), findsOneWidget);
+    expect(find.text('10.400 Nm sınırının altında'), findsOneWidget);
+    expect(find.text('120,2 Nm'), findsNWidgets(2)); // sonuç + hızlı karşılaştırma %50
+    expect(find.text('6.737 Nm'), findsNWidgets(2));
+
+    // Tork yüzdesini %100 yap: kullanım %129,6 -> limit aşıldı.
+    await tester.enterText(
+      find.widgetWithText(TextField, 'İnvertörde görülen tork (%)'),
+      '100',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('129,6%'), findsOneWidget);
+    expect(find.text('Şanzıman maksimum momenti aşılmış (10.400 Nm)'), findsOneWidget);
+  });
+
   testWidgets('Şanzıman tork ve yağlama bilgisi: altta yağlama kılavuzu görünür', (tester) async {
     await tester.pumpWidget(const PolatApp());
 

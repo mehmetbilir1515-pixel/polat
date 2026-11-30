@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../calculators/gearbox_torque.dart';
 import '../format.dart';
 import '../widgets/gearbox_lubrication_guide.dart';
+import '../widgets/live_torque_panel.dart';
 import '../theme.dart';
 import '../widgets/model_selector.dart';
 
@@ -18,7 +19,17 @@ class GearboxTorqueScreen extends StatefulWidget {
 class _GearboxTorqueScreenState extends State<GearboxTorqueScreen> {
   String? _selectedModel;
 
-  Widget _valueCard(String label, String value, {String? unit}) {
+  /// "Canlı Tork Değerini Hesapla" sekmesi açık mı.
+  bool _liveOpen = false;
+
+  /// Şanzıman adından redüksiyon oranını okur: yalnızca "ZS612/87", "ZS 617/25",
+  /// "ZS618FX-59" gibi tek sayılı adlarda (aralıklı/karmaşık adlarda null).
+  static double? _ratioFromModel(String model) {
+    final m = RegExp(r'^[A-Za-z ]+\d+[A-Za-z]*\s*[/-]\s*(\d+)$').firstMatch(model.trim());
+    return m == null ? null : double.parse(m.group(1)!);
+  }
+
+  Widget _valueCard(String label, String value, {String? unit, Widget? footer}) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -53,6 +64,10 @@ class _GearboxTorqueScreenState extends State<GearboxTorqueScreen> {
                 ],
               ],
             ),
+            if (footer != null) ...[
+              const SizedBox(height: 14),
+              footer,
+            ],
           ],
         ),
       ),
@@ -95,6 +110,25 @@ class _GearboxTorqueScreenState extends State<GearboxTorqueScreen> {
                   'Maks. Tork Dayanımı',
                   formatNumber(entry.maxTorqueNm.toDouble(), decimals: 0),
                   unit: 'Nm',
+                  footer: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed: () => setState(() => _liveOpen = !_liveOpen),
+                        icon: Icon(_liveOpen ? Icons.expand_less : Icons.calculate_outlined),
+                        label: const Text('Canlı Tork Değerini Hesapla'),
+                      ),
+                      if (_liveOpen) ...[
+                        const SizedBox(height: 16),
+                        LiveTorquePanel(
+                          // Şanzıman değişince panel yeni limit ve orana göre yeniden başlar.
+                          key: ValueKey(entry.model),
+                          limitNm: entry.maxTorqueNm.toDouble(),
+                          initialRatio: _ratioFromModel(entry.model),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
                 _valueCard('Yağ Bilgisi', entry.oil.label),
                 _valueCard(

@@ -3,6 +3,8 @@
 // Veri kullanıcının "PX-PXZ DEKANTÖR ÇALIŞMA DEĞERLERİ" Excel dosyasının iki sayfasından
 // betikle üretilmiştir; hücre değerleri olduğu gibi (Excel'in gösterdiği biçimde, Türkçe
 // ondalık virgülüyle) alınır, hiçbir değer değiştirilmez. Boş hücre `null` olarak tutulur.
+// Düzeltme (2026-11-30): "PXZ 500" 2 FAZ satırında Su Ayar Sacı Ölçüsü (Ø) 358 -> 286 ve Kapak Üstü
+// Arası Mesafe 64 -> 100 (kullanıcı isteği; Excel yeniden üretilirse bu iki değer elle korunmalı).
 // Excel değişirse yeniden üret; `test/olive_decanter_params_test.dart` beklentileri ham XML'den
 // ayrı bir betikle çıkarılır (elle yazma).
 
@@ -124,6 +126,6 @@ const pxzParamSheet = OliveParamSheet(
     ['PXE 250', 'MZ03107A01.0001', '3', '55 / 3000', '22 / 1000', 'ZS 619FX / 59', '320', '278', '85 - 223', '158', '330', '2-8', '47', '330', '292', '2500', '1556', '16', '231', '231', '342', '72', 'Ürün giriş boru boyu dirsek kaynağından flanş alnına ölçülmüştür.'],
     ['PXZ 250', 'MZ03107A01.0001', '2', '55 / 3000', '22 / 1000', 'ZS 619FX / 59', '320', '278', '350 - 540', '***', '***', '***', '47', '330', '292', '2500', '671', '31', '231', '231', '296', '95', 'Ürün giriş boru boyu dirsek kaynağından flanş alnına ölçülmüştür.'],
     ['PXE 500', 'MZ02707A01.0001', '3', '75 / 3000', '22 / 1000', 'ZS 622FX / 59', '320', '278', '90 - 285', '158', '330', '2-8', '44,2', '330', '292', '2350', '1406', '16', '231', '231', '358', '64', 'Ürün giriş boru boyu dirsek kaynağından flanş alnına ölçülmüştür.'],
-    ['PXZ 500', 'MZ02707A01.0001', '2', '75 / 3000', '22 / 1000', 'ZS 622FX / 59', '320', '278', '395 - 595', '***', '***', '***', '44,2', '330', '292', '2350', '521', '31', '231', '231', '358', '64', 'Ürün giriş boru boyu dirsek kaynağından flanş alnına ölçülmüştür.'],
+    ['PXZ 500', 'MZ02707A01.0001', '2', '75 / 3000', '22 / 1000', 'ZS 622FX / 59', '320', '278', '395 - 595', '***', '***', '***', '44,2', '330', '292', '2350', '521', '31', '231', '231', '286', '100', 'Ürün giriş boru boyu dirsek kaynağından flanş alnına ölçülmüştür.'],
   ],
 );

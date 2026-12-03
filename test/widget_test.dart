@@ -113,6 +113,78 @@ void main() {
     expect(find.text('4165,34'), findsOneWidget); // 2 FAZ satırı helezon devri
   });
 
+  /// Zeytinyağı ekranında seriyi, modeli ve fazı seçip "Su Ayar Sacı ve Bek Ayarı" ekranını açar.
+  Future<void> openWeir(WidgetTester tester, String series, String model, String phase) async {
+    await tester.pumpWidget(const PolatApp());
+    await _openHomeTile(tester, 'Zeytinyağı Dekantör Çalışma Parametreleri');
+    await tester.tap(find.text(series));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(model).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<String>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(phase).last);
+    await tester.pumpAndSettle();
+    final button = find.text('Dekantör Su Ayar Sacı ve Bek Ayarı');
+    await tester.scrollUntilVisible(button, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Su Ayar Sacı ve Bek Ayarı: PXZ 100 3 FAZ (bek bölümleri, satır değerleri)', (tester) async {
+    await openWeir(tester, 'PXZ Serisi Dekantörler', 'PXZ 100', '3 FAZ');
+    // Satırdan gelen varsayılanlar: H ref 71,5, Ø 285, P 7, L 135, Ø kapalı 263.
+    expect(find.text('Su ayar sacı (savak) çapı'), findsOneWidget);
+    expect(find.text('Bek çapı'), findsWidgets); // panel başlığı + alan etiketi
+    expect(find.text('Bekin su ayar sacını geçmesi'), findsOneWidget);
+    expect(find.text('BEK ÖLÇÜSÜ (P)'), findsOneWidget);
+    expect(find.textContaining('BEK ÇIKINTISI'), findsNothing);
+    expect(find.text('Referans konumda: H 71,5 mm → Ø285,0 mm.'), findsOneWidget);
+    expect(find.text('Bek tam kapalı: Ø263,0 mm.'), findsOneWidget);
+    // (285 - 263) / 2 = 11 mm: tavsiye aralığı (2-8) dışında.
+    expect(find.text('(Ø285,0 − Ø263,0) / 2 = +11,0 mm'), findsOneWidget);
+    expect(find.text('Tavsiye Edilen Bek Ayar Ölçüsü Dışındadır'), findsWidgets);
+    expect(find.text('Metni kopyala'), findsOneWidget);
+    expect(find.text('Örnek değerlere dön'), findsOneWidget);
+  });
+
+  testWidgets('Su Ayar Sacı ve Bek Ayarı: H girilince çap hesaplanır; sıfırlama', (tester) async {
+    await openWeir(tester, 'PXZ Serisi Dekantörler', 'PXZ 100', '3 FAZ');
+    await tester.enterText(find.widgetWithText(TextField, 'H: gövde kenarı → sac üst kenarı'), '75');
+    await tester.pump();
+    // Ø = 285 - 2 * (75 - 71,5) = 278
+    expect(find.text('H 75,0 mm → sac çapı Ø278,0 mm.'), findsOneWidget);
+    await tester.tap(find.text('Örnek değerlere dön'));
+    await tester.pumpAndSettle();
+    expect(find.text('Referans konumda: H 71,5 mm → Ø285,0 mm.'), findsOneWidget);
+  });
+
+  testWidgets('Su Ayar Sacı ve Bek Ayarı: PXZ 100 2 FAZ yalnızca su ayar sacı', (tester) async {
+    await openWeir(tester, 'PXZ Serisi Dekantörler', 'PXZ 100', '2 FAZ');
+    expect(find.text('Su ayar sacı (savak) çapı'), findsOneWidget);
+    expect(find.text('Bek çapı'), findsNothing);
+    expect(find.text('Bekin su ayar sacını geçmesi'), findsNothing);
+    expect(find.text('BEK ÖLÇÜSÜ (P)'), findsNothing);
+    expect(find.text('BEK SACI GEÇİYOR (TEK YÖN)'), findsNothing);
+    expect(find.text('SU AYAR SACI ÖLÇÜSÜ (H)'), findsOneWidget);
+    expect(find.text('Referans konumda: H 96,5 mm → Ø234,0 mm.'), findsOneWidget);
+  });
+
+  testWidgets('Su Ayar Sacı ve Bek Ayarı: PX 3 FAZ referans H yok, tamamlanınca hesaplar', (tester) async {
+    await openWeir(tester, 'PX Serisi Dekantörler', 'PX 20', '3 FAZ');
+    // PX'te Kapak Üstü Arası Mesafe sütunu yoktur: H referansı boş başlar.
+    expect(find.text('BEK ÖLÇÜSÜ (P)'), findsOneWidget);
+    expect(find.text('H ve sac çapı hesabı için referans değerlerini girin.'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Referans H ölçüsü'), '40');
+    await tester.pump();
+    // PX 20 3 FAZ: Ø ref 226 -> H 40 = referans konum.
+    expect(find.text('Referans konumda: H 40,0 mm → Ø226,0 mm.'), findsOneWidget);
+  });
+
   testWidgets('Kasnak hesaplayıcı: boyut modu ve hız modu (ikisi tek ekranda)', (tester) async {
     await tester.pumpWidget(const PolatApp());
 

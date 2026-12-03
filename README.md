@@ -119,4 +119,6 @@ Arayüz Apple Human Interface Guidelines'tan ilham alır: sade kartlar, yaylı d
 
 **Zeytinyağı Dekantör Çalışma Parametreleri** (ana ekranda ilk sırada): PX veya PXZ serisini seçin; Excel'deki çalışma değerlerini dekantör modeli ve faza göre süzün. Altında ürün giriş borusu ve su ayar sacı ölçü gösterimleri bulunur.
 
+Her model kartında **Dekantör Su Ayar Sacı ve Bek Ayarı** düğmesi ("Not" satırının üstünde) hesap ekranını açar: H ölçüsü ⇄ sac çapı, P ölçüsü ⇄ bek çapı, bekin sacı geçmesi (tavsiye 2–8 mm), tablolar ve çizimler; "Metni kopyala" ile sahaya bildirilecek ölçüler kopyalanır. 2 faz modellerde bek bölümleri yoktur. Başlangıç değerleri modelin parametrelerinden gelir.
+
 **Canlı Tork Değerini Hesapla** (Şanzıman Tork ve Yağlama Bilgisi ekranında, Maks. Tork Dayanımı kartında): invertörde okunan tork yüzdesinden motor ve şanzıman çıkış momentini, şanzıman maksimum momentine göre kullanım oranını hesaplar.

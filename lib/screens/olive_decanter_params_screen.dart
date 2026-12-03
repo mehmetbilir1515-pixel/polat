@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../calculators/olive_decanter_figures.dart';
 import '../calculators/olive_decanter_filter.dart';
 import '../calculators/olive_decanter_params.dart';
+import '../calculators/weir_setting.dart';
 import '../theme.dart';
 import '../widgets/gearbox_lubrication_guide.dart' show FigureView;
 import '../widgets/model_selector.dart';
+import 'weir_setting_screen.dart';
 
 /// Zeytinyağı Dekantör Çalışma Parametreleri: önce PX / PXZ serisi seçilir.
 class OliveDecanterParamsScreen extends StatelessWidget {
@@ -148,6 +150,39 @@ class _OliveDecanterSeriesScreenState extends State<OliveDecanterSeriesScreen> {
     );
   }
 
+  /// "Dekantör Su Ayar Sacı ve Bek Ayarı" düğmesi ("Not" satırının üstünde).
+  Widget _weirButton(BuildContext context, List<String?> row) {
+    final sheet = widget.sheet;
+    String? cell(String header) {
+      final c = sheet.column(header);
+      return c < 0 ? null : row[c];
+    }
+
+    final phase = (cell(olivePhaseHeader) ?? '').trim();
+    final hasBek = phase.startsWith('3'); // "3 FAZ" (PX) veya "3" (PXZ)
+    final defaults = WeirDefaults(
+      hRef: singleNumber(cell('Su Ayar Sacı Kapak Üstü Arası Mesafe (mm)')),
+      dRef: singleNumber(cell('Su Ayar Sacı Ölçüsü (Ø)')),
+      p0: singleNumber(cell('Bek Tam Kapalıyken Bek Ölçüsü (mm)')),
+      bekLength: singleNumber(cell('Bek Boyu (mm)') ?? cell('Bek Boyu')),
+      d0: singleNumber(cell('Bek Tam Kapalı Çap Bilgisi (mm)')),
+    );
+    final modelCol = sheet.column(oliveModelHeader);
+    final title = '${row[modelCol] ?? ''} · ${phase.isEmpty ? '' : (phase.length == 1 ? '$phase FAZ' : phase)}';
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: FilledButton.tonalIcon(
+        icon: const Icon(Icons.tune),
+        label: const Text('Dekantör Su Ayar Sacı ve Bek Ayarı'),
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => WeirSettingScreen(modelTitle: title, hasBek: hasBek, defaults: defaults),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _card(BuildContext context, List<String?> row) {
     final sheet = widget.sheet;
     final theme = Theme.of(context);
@@ -156,6 +191,7 @@ class _OliveDecanterSeriesScreenState extends State<OliveDecanterSeriesScreen> {
     final rows = <Widget>[];
     for (var i = 0; i < sheet.headers.length; i++) {
       final v = row[i];
+      if (i == noteCol) rows.add(_weirButton(context, row)); // "Not" boş olsa da düğme görünür
       if (v == null || i == modelCol) continue;
       rows.add(_row(context, sheet.headers[i], v, note: i == noteCol));
     }

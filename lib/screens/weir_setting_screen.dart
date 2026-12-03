@@ -423,6 +423,7 @@ class _WeirSettingScreenState extends State<WeirSettingScreen> {
     // ---- bek paneli
     Widget? bekPanel;
     Widget? overlapPanel;
+    Widget? targetPanel;
     if (hasBek) {
       final br = b == null ? null : sliderRange(b.p0, b.p0 + 25, p ?? b.p0);
       bekPanel = _card(
@@ -539,24 +540,9 @@ class _WeirSettingScreenState extends State<WeirSettingScreen> {
       final needP = (needD == null || b == null) ? null : b.pFor(needD);
       final tGood = overlapOk(_targetVal);
       final pBad = needP != null && b != null && needP < b.p0 - 0.049;
-      overlapPanel = _card(
-        title: 'Bekin su ayar sacını geçmesi',
-        tag: 'tavsiye 2–8 mm',
+      targetPanel = _card(
+        title: 'İstenen geçmeye göre bek ayarı',
         children: [
-          if (overlap == null || dW == null || dB == null)
-            _missing('Geçme hesabı')
-          else
-            _verdict([
-              _vt(
-                overlap >= 0
-                    ? 'Bek ucu, sac kenarını ${_f(overlap)} mm geçiyor (tek yönde).'
-                    : 'Bek ucu sac kenarına ulaşmıyor: ${_f(-overlap)} mm geride.',
-                bold: true,
-              ),
-              _vt('(Ø${_f(dW)} − Ø${_f(dB)}) / 2 = ${_sgn(overlap)} mm'),
-              if (!good) _vt(weirOverlapWarning, bold: true, color: scheme.error),
-            ], warn: !good),
-          const SizedBox(height: 12),
           _numField('İstenen geçme (tek yön)', _target, (s) {
             final v = parseNumber(s);
             if (v == null) return;
@@ -580,6 +566,25 @@ class _WeirSettingScreenState extends State<WeirSettingScreen> {
               if (pBad)
                 _vt('Bu P, tam kapalı ölçünün (${_f(b!.p0)} mm) altında; bek bu kadar kapanamaz.'),
             ], warn: !tGood || pBad),
+        ],
+      );
+      overlapPanel = _card(
+        title: 'Bekin su ayar sacını geçmesi',
+        tag: 'tavsiye 2–8 mm',
+        children: [
+          if (overlap == null || dW == null || dB == null)
+            _missing('Geçme hesabı')
+          else
+            _verdict([
+              _vt(
+                overlap >= 0
+                    ? 'Bek ucu, sac kenarını ${_f(overlap)} mm geçiyor (tek yönde).'
+                    : 'Bek ucu sac kenarına ulaşmıyor: ${_f(-overlap)} mm geride.',
+                bold: true,
+              ),
+              _vt('(Ø${_f(dW)} − Ø${_f(dB)}) / 2 = ${_sgn(overlap)} mm'),
+              if (!good) _vt(weirOverlapWarning, bold: true, color: scheme.error),
+            ], warn: !good),
           const SizedBox(height: 12),
           if (overlap != null && dW != null && dB != null)
             AspectRatio(
@@ -625,6 +630,7 @@ class _WeirSettingScreenState extends State<WeirSettingScreen> {
               const SizedBox(height: 12),
               fieldCard,
               weirPanel,
+              if (targetPanel != null) targetPanel,
               if (bekPanel != null) bekPanel,
               if (overlapPanel != null) overlapPanel,
               Row(

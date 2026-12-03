@@ -158,6 +158,8 @@ void main() {
     await tester.pump();
     // Ø = 285 - 2 * (75 - 71,5) = 278
     expect(find.text('H 75,0 mm → sac çapı Ø278,0 mm.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Örnek değerlere dön'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Örnek değerlere dön'));
     await tester.pumpAndSettle();
     expect(find.text('Referans konumda: H 71,5 mm → Ø285,0 mm.'), findsOneWidget);

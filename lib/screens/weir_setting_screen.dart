@@ -631,8 +631,8 @@ class _WeirSettingScreenState extends State<WeirSettingScreen> {
               fieldCard,
               weirPanel,
               if (targetPanel != null) targetPanel,
-              if (bekPanel != null) bekPanel,
               if (overlapPanel != null) overlapPanel,
+              if (bekPanel != null) bekPanel,
               Row(
                 children: [
                   Expanded(

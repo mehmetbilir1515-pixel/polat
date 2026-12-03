@@ -803,10 +803,11 @@ class _BekPainter extends CustomPainter {
     canvas.drawLine(Offset(106, top + 8), Offset(106, tip - 2), _stroke(muted, .8));
     canvas.drawLine(Offset(116, top), Offset(190, top), _stroke(accent, 1));
     canvas.drawLine(const Offset(150, surf), const Offset(190, surf), _stroke(accent, 1.2));
-    canvas.drawLine(Offset(170, top + 1), Offset(170, surf - 1), _stroke(accent, 1.6));
-    _arrowHead(canvas, Offset(170, top + 1), false, 3, 6, accent);
-    _arrowHead(canvas, Offset(170, surf - 1), true, 3, 6, accent);
-    _text(canvas, 'P $pLabel', Offset(176, (top + surf) / 2 + 4), 11, accent, bold: true);
+    // P ölçüsü: aralık dar olabildiğinden oklar dışarıdan iç yöne bakar, yazı üstte durur (iç içe girmez).
+    canvas.drawLine(Offset(170, top - 10), Offset(170, surf + 10), _stroke(accent, 1.6));
+    _arrowHead(canvas, Offset(170, top), true, 3, 8, accent);
+    _arrowHead(canvas, Offset(170, surf), false, 3, 8, accent);
+    _text(canvas, 'P $pLabel', Offset(178, top - 9), 11, accent, bold: true);
     canvas.drawLine(Offset(62, top), Offset(62, tip), _stroke(muted, 1));
     _arrowHead(canvas, Offset(62, top), false, 3, 6, muted);
     _arrowHead(canvas, Offset(62, tip), true, 3, 6, muted);

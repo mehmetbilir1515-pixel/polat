@@ -37,3 +37,8 @@ ios/Flutter/flutter_export_environment.sh
 .idea/
 .DS_Store
 Thumbs.db
+
+# Kullanıcı listesi ve gizli anahtarlar (asla depoya girmez)
+polat_kullanicilar*.xlsx
+seed_secret*
+.env*

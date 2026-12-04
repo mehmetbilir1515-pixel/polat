@@ -54,9 +54,8 @@ jobs:
           sed -i 's|<title>[^<]*</title>|<title>POLAT R\&amp;D</title>|' web/index.html
           sed -i 's|name="apple-mobile-web-app-title" content="[^"]*"|name="apple-mobile-web-app-title" content="POLAT R\&amp;D"|' web/index.html
           sed -i 's|name="description" content="[^"]*"|name="description" content="POLAT R\&amp;D hesaplama araçları"|' web/index.html
-          # Uygulama, 7 günlük oturum yoksa giriş sayfasına döner (site/auth.js).
-          cp site/auth.js web/auth.js
-          sed -i 's|</head>|<script src="auth.js"></script><script>if(!polatAuthValid()){location.replace("../");}</script></head>|' web/index.html
+          # Uygulama oturum yoksa giriş sayfasına döner; sunucu modunda düzenli işaret gönderir (site/auth.js).
+          sed -i 's|</head>|<script src="../config.js"></script><script src="../auth.js"></script><script>if(!polatAuthValid()){location.replace("../");}else{polatStartHeartbeat();}</script></head>|' web/index.html
           python3 - <<'EOF'
           import json
           p = 'web/manifest.json'
@@ -76,6 +75,9 @@ jobs:
       - name: Testler
         run: flutter test
 
+      - name: Sunucu testleri (giriş, tek oturum, yönetici)
+        run: node --test test_api/core.test.js
+
       # Web uygulaması alt klasörde (/app/) durur; kök sayfa telefona göre yönlendiren paylaşım sayfasıdır.
       # Özel alan adına (ör. rd.polatas.com.tr) geçilirse BASE_HREF "/app/" olmalıdır.
       - name: Web derle
@@ -92,7 +94,8 @@ jobs:
           cp -R build/web/. _site/app/
           cp build/app/outputs/flutter-apk/app-release.apk _site/polat-rd.apk
           cp site/index.html _site/index.html
-          cp site/auth.js _site/auth.js
+          cp site/auth.js site/config.js _site/
+          cp -R site/admin _site/admin
           cp site/manifest.json site/icon-192.png site/icon-512.png site/apple-touch-icon.png _site/
           cp assets/icon/icon.png _site/icon.png
           touch _site/.nojekyll

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1A1C2B">
+  <meta name="robots" content="noindex">
+  <title>POLAT R&amp;D Yönetim</title>
+  <link rel="icon" href="../icon.png">
+  <style>
+    :root { --navy:#1A1C2B; --yellow:#F9A800; --paper:#FFFBF2; --muted:#5A5D70; --line:#E6E1D2; --ok:#2E7D32; --bad:#B3261E; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--paper); color:var(--navy); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    header { background:var(--navy); color:#fff; padding:14px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    header h1 { margin:0; font-size:1.15rem; flex:1; color:var(--yellow); }
+    header a, header button { color:#fff; background:transparent; border:1px solid rgba(255,255,255,.35); border-radius:10px; padding:8px 12px; font:inherit; font-size:.9rem; text-decoration:none; cursor:pointer; }
+    main { max-width:920px; margin:0 auto; padding:16px; }
+    .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    input, select { font:inherit; padding:11px 12px; border:1.5px solid #D9D5C7; border-radius:10px; background:#fff; color:var(--navy); }
+    input:focus, select:focus { outline:none; border-color:var(--yellow); box-shadow:0 0 0 3px rgba(249,168,0,.22); }
+    .grow { flex:1; min-width:160px; }
+    button.b { font:inherit; font-weight:600; padding:9px 12px; border:0; border-radius:10px; background:var(--yellow); color:var(--navy); cursor:pointer; }
+    button.b.alt { background:#fff; border:1.5px solid #D9D5C7; }
+    button.b.danger { background:#fff; color:var(--bad); border:1.5px solid var(--bad); }
+    button:disabled { opacity:.55; }
+    .meta { color:var(--muted); font-size:.85rem; margin:0 0 10px; }
+    .row { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
+    .top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .u { font-weight:700; font-size:1.05rem; }
+    .chip { font-size:.75rem; padding:3px 8px; border-radius:99px; background:#EEE; color:var(--muted); }
+    .chip.on { background:#E3F2E5; color:var(--ok); }
+    .chip.ch { background:#FFF1CC; color:#7A5600; }
+    .name { margin:8px 0; display:flex; gap:6px; }
+    .name input { flex:1; padding:8px 10px; }
+    .acts { display:flex; gap:6px; flex-wrap:wrap; }
+    .pager { display:flex; gap:10px; align-items:center; justify-content:center; margin:14px 0; }
+    section.box { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:18px; }
+    section.box h2 { margin:0 0 8px; font-size:1.05rem; }
+    .modal { position:fixed; inset:0; background:rgba(26,28,43,.55); display:none; place-items:center; padding:16px; z-index:5; }
+    .modal.show { display:grid; }
+    .dlg { background:#fff; border-radius:18px; padding:20px; max-width:380px; width:100%; }
+    .pw { font:700 1.6rem ui-monospace,Menlo,Consolas,monospace; letter-spacing:.04em; text-align:center; padding:14px; background:var(--paper); border-radius:12px; margin:10px 0; user-select:all; }
+    .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--navy); color:#fff; padding:10px 16px; border-radius:12px; display:none; z-index:9; }
+    .err { color:var(--bad); min-height:1.2em; font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>POLAT R&amp;D · Yönetim</h1>
+    <a href="../app/">Uygulamaya git</a>
+    <button id="logout" type="button">Çıkış</button>
+  </header>
+
+  <main>
+    <div class="bar">
+      <input id="q" class="grow" type="search" placeholder="Kullanıcı adı veya isim ara (örn. polat0042, Mehmet)" autocomplete="off">
+      <select id="filter" aria-label="Süzgeç">
+        <option value="all">Tümü</option>
+        <option value="active">Şu an açık olanlar</option>
+        <option value="changed">Şifresi değiştirilenler</option>
+        <option value="named">İsim girilenler</option>
+      </select>
+    </div>
+    <p class="meta" id="meta">Yükleniyor…</p>
+    <div id="list"></div>
+    <div class="pager">
+      <button class="b alt" id="prev" type="button">‹ Önceki</button>
+      <span id="pageinfo" class="meta"></span>
+      <button class="b alt" id="next" type="button">Sonraki ›</button>
+    </div>
+
+    <section class="box">
+      <h2>Yönetici şifresi</h2>
+      <p class="meta">Şifrenin başkasına geçtiğini düşünüyorsanız önce yenisini belirleyin; tüm eski yönetici oturumları kapanır.</p>
+      <div class="bar">
+        <input id="cur" class="grow" type="password" placeholder="Mevcut yönetici şifresi" autocomplete="current-password">
+        <input id="nxt" class="grow" type="password" placeholder="Yeni şifre (en az 8 karakter)" autocomplete="new-password">
+        <button class="b" id="chg" type="button">Değiştir</button>
+      </div>
+      <p class="err" id="adminErr"></p>
+      <button class="b danger" id="allOut" type="button">Diğer tüm yönetici oturumlarını kapat</button>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="dlg">
+      <div id="mTitle" style="font-weight:700"></div>
+      <div class="pw" id="mPw"></div>
+      <p class="meta">Bu şifreyi kullanıcıya iletin. Kullanıcı yeni şifre ile girene kadar uygulamadan çıkarıldı.</p>
+      <div class="acts">
+        <button class="b" id="mCopy" type="button">Kopyala</button>
+        <button class="b alt" id="mClose" type="button">Kapat</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="../config.js"></script>
+  <script src="../auth.js"></script>
+  <script>
+    (function () {
+      var s = polatSession();
+      if (!window.polatServerMode || !s || s.role !== 'admin' || !polatAuthValid()) { location.replace('../'); return; }
+
+      var state = { page: 0, q: '', filter: 'all', total: 0, size: 50 };
+      var $ = function (id) { return document.getElementById(id); };
+
+      function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(function () { e.style.display = 'none'; }, 2200); }
+
+      function call(action, body) {
+        return polatApi('admin', Object.assign({ action: action }, body || {})).then(function (r) {
+          if (r.status === 401) { polatLogout('kicked'); throw new Error('oturum'); }
+          return r;
+        });
+      }
+
+      function showPw(title, pw) {
+        $('mTitle').textContent = title; $('mPw').textContent = pw; $('modal').classList.add('show');
+      }
+      $('mClose').onclick = function () { $('modal').classList.remove('show'); load(); };
+      $('mCopy').onclick = function () {
+        var t = $('mPw').textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Kopyalandı'); }, function () { toast('Seçip kopyalayın'); });
+      };
+
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+      function render(rows) {
+        var list = $('list'); list.textContent = '';
+        rows.forEach(function (r) {
+          var box = el('div', 'row');
+          var top = el('div', 'top');
+          top.appendChild(el('span', 'u', r.username));
+          top.appendChild(el('span', 'chip' + (r.active ? ' on' : ''), r.active ? 'Şu an açık' : 'Kapalı'));
+          if (r.changed) top.appendChild(el('span', 'chip ch', 'Şifre değiştirildi'));
+          box.appendChild(top);
+
+          var nameRow = el('div', 'name');
+          var ni = el('input'); ni.value = r.name; ni.placeholder = 'İsim (takip için)'; ni.maxLength = 80;
+          var nb = el('button', 'b alt', 'Kaydet'); nb.type = 'button';
+          nb.onclick = function () { call('set-name', { username: r.username, name: ni.value }).then(function () { toast('İsim kaydedildi'); }); };
+          nameRow.appendChild(ni); nameRow.appendChild(nb); box.appendChild(nameRow);
+
+          var acts = el('div', 'acts');
+          function btn(text, cls, fn) { var b = el('button', 'b ' + cls, text); b.type = 'button'; b.onclick = fn; acts.appendChild(b); }
+          btn('Şifreyi sıfırla', '', function () {
+            if (!confirm(r.username + ' için yeni rastgele şifre üretilsin ve kullanıcı uygulamadan çıkarılsın mı?')) return;
+            call('reset', { username: r.username }).then(function (x) { if (x.status === 200) showPw(r.username + ' · yeni şifre', x.body.password); else toast(x.body.error || 'Hata'); });
+          });
+          btn('Şifre ver', 'alt', function () {
+            var p = prompt(r.username + ' için yeni şifreyi yazın (en az 6 karakter):');
+            if (!p) return;
+            call('set-password', { username: r.username, password: p }).then(function (x) { if (x.status === 200) showPw(r.username + ' · yeni şifre', x.body.password); else toast(x.body.error || 'Hata'); });
+          });
+          btn('Oturumu sonlandır', 'alt', function () {
+            if (!confirm(r.username + ' uygulamadan çıkarılsın mı? (Şifre değişmez.)')) return;
+            call('kick', { username: r.username }).then(function () { toast('Oturum sonlandırıldı'); load(); });
+          });
+          if (r.changed) btn('İlk şifreye dön', 'alt', function () {
+            if (!confirm(r.username + ' Excel\'deki ilk şifreye dönsün mü?')) return;
+            call('restore-initial', { username: r.username }).then(function (x) { if (x.status === 200) showPw(r.username + ' · ilk şifre', x.body.password); });
+          });
+          box.appendChild(acts);
+          list.appendChild(box);
+        });
+      }
+
+      function load() {
+        call('list', { q: state.q, filter: state.filter, page: state.page }).then(function (r) {
+          if (r.status !== 200) { $('meta').textContent = r.body.error || 'Liste alınamadı.'; return; }
+          var b = r.body; state.total = b.total;
+          var pages = Math.max(1, Math.ceil(b.total / b.size));
+          $('meta').textContent = b.total + ' kullanıcı · şu an açık: ' + b.activeCount;
+          $('pageinfo').textContent = (b.page + 1) + ' / ' + pages;
+          $('prev').disabled = b.page <= 0; $('next').disabled = b.page + 1 >= pages;
+          render(b.rows);
+        }).catch(function () { $('meta').textContent = 'Sunucuya ulaşılamadı.'; });
+      }
+
+      var t;
+      $('q').oninput = function () { clearTimeout(t); t = setTimeout(function () { state.q = $('q').value; state.page = 0; load(); }, 300); };
+      $('filter').onchange = function () { state.filter = $('filter').value; state.page = 0; load(); };
+      $('prev').onclick = function () { state.page--; load(); window.scrollTo(0, 0); };
+      $('next').onclick = function () { state.page++; load(); window.scrollTo(0, 0); };
+      $('logout').onclick = function () { polatLogout(); };
+
+      function saveToken(tok) {
+        var cur = polatSession(); cur.token = tok; localStorage.setItem('polat_rd_session', JSON.stringify(cur));
+      }
+      $('chg').onclick = function () {
+        $('adminErr').textContent = '';
+        call('change-admin-password', { current: $('cur').value, next: $('nxt').value }).then(function (r) {
+          if (r.status === 200) { saveToken(r.body.token); $('cur').value = ''; $('nxt').value = ''; toast('Yönetici şifresi değişti'); }
+          else $('adminErr').textContent = r.body.error || 'Hata';
+        });
+      };
+      $('allOut').onclick = function () {
+        if (!confirm('Bu cihaz dışındaki tüm yönetici oturumları kapatılsın mı?')) return;
+        call('logout-all-admins').then(function (r) { if (r.status === 200) { saveToken(r.body.token); toast('Diğer oturumlar kapatıldı'); } });
+      };
+
+      load();
+    })();
+  </script>
+</body>
+</html>

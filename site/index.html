@@ -97,6 +97,7 @@
     </form>
   </main>
 
+  <script src="config.js"></script>
   <script src="auth.js"></script>
   <script>
     (function () {
@@ -113,7 +114,10 @@
       }
 
       // 7 günlük oturum açıksa giriş istemeden uygulamaya geç.
-      if (polatAuthValid()) { location.replace(APP); return; }
+      var sess = polatSession();
+      if (polatAuthValid()) { location.replace(sess && sess.role === 'admin' ? 'admin/' : APP); return; }
+      var msg = new URLSearchParams(location.search).get('m');
+      if (msg === 'kicked') { document.getElementById('err').textContent = 'Oturumunuz sonlandırıldı. Yeniden giriş yapın.'; }
 
       // Açılış ekranı kısa süre görünür, sonra giriş ekranına geçilir.
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -132,17 +136,31 @@
         var user = document.getElementById('u').value.trim().toLowerCase();
         var pass = document.getElementById('p').value;
         go.disabled = true;
+
+        function wrong(text) {
+          err.textContent = text || 'Kullanıcı adı veya şifre hatalı.';
+          form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+          go.disabled = false;
+          document.getElementById('p').select();
+        }
+        function enter(target) {
+          document.body.classList.remove('ready');
+          setTimeout(function () { location.href = target; }, reduce ? 0 : 350);
+        }
+
+        if (window.polatServerMode) {
+          polatServerLogin(user, pass).then(function (r) {
+            if (r.status === 200) { enter(r.body.role === 'admin' ? 'admin/' : APP); }
+            else if (r.status === 401) { wrong(); }
+            else { wrong(r.body && r.body.error ? r.body.error : 'Giriş yapılamadı.'); }
+          }).catch(function () { wrong('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.'); });
+          return;
+        }
+
+        // Eski yerel mod (sunucu yokken)
         Promise.all([sha256(user), sha256(pass)]).then(function (h) {
-          if (h[0] === USER_HASH && h[1] === PASS_HASH) {
-            polatLogin();
-            document.body.classList.remove('ready');
-            setTimeout(function () { location.href = APP; }, reduce ? 0 : 350);
-          } else {
-            err.textContent = 'Kullanıcı adı veya şifre hatalı.';
-            form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
-            go.disabled = false;
-            document.getElementById('p').select();
-          }
+          if (h[0] === USER_HASH && h[1] === PASS_HASH) { polatLogin(); enter(APP); }
+          else { wrong(); }
         }).catch(function () {
           err.textContent = 'Giriş şu anda yapılamıyor. Sayfayı güvenli (https) adresten açın.';
           go.disabled = false;

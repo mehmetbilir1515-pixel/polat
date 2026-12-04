@@ -88,7 +88,7 @@ jobs:
           echo "window.POLAT_API = 'api/';" > deploy/config.js
           cp -R api deploy/api
           cat > deploy/package.json <<'JSON'
-          {"name": "polat-rd", "private": true, "engines": {"node": "20.x"}}
+          {"name": "polat-rd", "private": true, "engines": {"node": "26.x"}}
           JSON
           cat > deploy/vercel.json <<'JSON'
           {
@@ -105,6 +105,7 @@ jobs:
       - name: Vercel'e yükle
         working-directory: deploy
         run: |
+          set -o pipefail
           npx --yes vercel@latest link --yes --project polat-rd --token "$VERCEL_TOKEN"
           npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" | tee ../deploy.log
           echo "### Yayın adresi" >> "$GITHUB_STEP_SUMMARY"

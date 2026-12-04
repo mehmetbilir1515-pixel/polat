@@ -89,6 +89,7 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk _site/polat-rd.apk
           cp site/index.html _site/index.html
           cp site/auth.js _site/auth.js
+          cp site/manifest.json site/icon-192.png site/icon-512.png site/apple-touch-icon.png _site/
           cp assets/icon/icon.png _site/icon.png
           touch _site/.nojekyll
           ls -la _site

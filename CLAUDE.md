@@ -41,7 +41,7 @@ Bu dosya, bu depoda çalışan yapay zekâ asistanı için kuralları içerir.
 - `.github/workflows/android.yml`: testleri çalıştırır ve Android APK'yı bulutta derler.
 - `.github/workflows/ios.yml`: iOS sürümünü macOS'ta derler (imzasız .ipa).
 - `.github/workflows/pages.yml`: GitHub Pages'e yayınlar. Kök sayfa `site/index.html` (telefona göre yönlendiren paylaşım sayfası), `/app/` Flutter web (iPhone için PWA), `/polat-rd.apk` Android APK. Adres `https://mehmetbilir1515-pixel.github.io/polat/`.
-- `site/index.html`: paylaşım sayfası. Alan adı ayarı kullanıcı tarafından yapılmadıkça şirket alan adına (polatas.com.tr) dokunma; hedef adres `rd.polatas.com.tr`, DNS kaydı BT tarafından eklenecek.
+- `site/index.html`: giriş sayfası (2026-12-04'ten itibaren; eski Android/iPhone ayrım sayfası kaldırıldı, APK bağlantısı yok). Açılışta ikon animasyonu → kullanıcı adı/şifre kartı; doğru girişte `app/` açılır. Kullanıcı adı/şifre tarayıcıda SHA-256 özetiyle karşılaştırılır (yalnızca basit bir kapı; gerçek güvenlik değildir, `app/` adresi doğrudan da açılabilir). Hedef: Vercel üzerinde `polatas.com.tr/POLAT_R&D` altında tek giriş noktası (henüz yapılmadı). Eski not: Alan adı ayarı kullanıcı tarafından yapılmadıkça şirket alan adına (polatas.com.tr) dokunma; hedef adres `rd.polatas.com.tr`, DNS kaydı BT tarafından eklenecek.
 
 ## Çalışma biçimi
 

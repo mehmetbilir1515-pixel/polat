@@ -5,131 +5,141 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1A1C2B">
   <title>POLAT R&amp;D</title>
-  <meta name="description" content="POLAT R&amp;D santrifüj ve mekanik hesaplama araçları. Android ve iPhone için.">
+  <meta name="description" content="POLAT R&amp;D giriş">
   <link rel="icon" href="icon.png">
   <style>
-    :root {
-      --navy: #1A1C2B;
-      --yellow: #F9A800;
-      --paper: #FFFBF2;
-      --muted: #5A5D70;
-    }
+    :root { --navy: #1A1C2B; --yellow: #F9A800; --paper: #FFFBF2; --muted: #5A5D70; }
     * { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
-      margin: 0;
+      margin: 0; background: var(--navy); color: var(--navy);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--paper);
-      color: var(--navy);
-      line-height: 1.5;
+      overflow: hidden;
     }
-    header {
-      background: var(--navy);
-      color: var(--yellow);
-      padding: 40px 16px 32px;
-      text-align: center;
+    /* Açılış: ikon yaylanarak belirir, sonra giriş ekranına geçilir */
+    #splash {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      background: var(--navy); z-index: 2;
+      transition: opacity .5s ease, visibility .5s;
     }
-    header img {
-      width: 96px; height: 96px;
-      border-radius: 22px;
-      display: block; margin: 0 auto 16px;
+    #splash img {
+      width: 112px; height: 112px; border-radius: 26px;
+      opacity: 0; transform: scale(.82);
+      animation: pop .7s cubic-bezier(.2, .9, .25, 1.15) .1s forwards;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
     }
-    header h1 { margin: 0 0 6px; font-size: 1.8rem; }
-    header p { margin: 0; color: #E8E9F0; }
-    main { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
-    section {
-      background: #fff;
-      border: 1px solid #E6E1D2;
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
+    @keyframes pop { to { opacity: 1; transform: scale(1); } }
+    body.ready #splash { opacity: 0; visibility: hidden; }
+    #login {
+      position: fixed; inset: 0; display: grid; place-items: center; padding: 24px 16px;
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, var(--navy) 0 38%, var(--paper) 38% 100%);
+      overflow-y: auto;
     }
-    section.suggested { border: 2px solid var(--yellow); }
-    h2 { margin: 0 0 4px; font-size: 1.15rem; }
-    .sub { margin: 0 0 14px; color: var(--muted); font-size: .95rem; }
-    .btn {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      background: var(--yellow);
-      color: var(--navy);
-      font-weight: 700;
-      padding: 14px 16px;
-      border-radius: 12px;
-      margin-bottom: 14px;
+    .card {
+      width: 100%; max-width: 380px; background: #fff; border-radius: 22px;
+      padding: 28px 24px 24px; box-shadow: 0 20px 50px rgba(26, 28, 43, .22);
+      opacity: 0; transform: translateY(14px) scale(.98);
+      transition: opacity .55s ease .15s, transform .6s cubic-bezier(.2, .8, .2, 1) .15s;
     }
-    .btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
-    ol { margin: 0; padding-left: 20px; font-size: .95rem; }
-    ol li { margin-bottom: 6px; }
-    .note { font-size: .85rem; color: var(--muted); margin: 12px 0 0; }
-    .tools { margin: 24px 0 0; font-size: .95rem; }
-    .tools ul { margin: 6px 0 0; padding-left: 20px; color: var(--muted); }
-    footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 0 16px 32px; }
-    [hidden] { display: none !important; }
+    body.ready .card { opacity: 1; transform: none; }
+    .logo { width: 72px; height: 72px; border-radius: 17px; display: block; margin: -62px auto 14px;
+            box-shadow: 0 8px 24px rgba(26, 28, 43, .3); }
+    h1 { margin: 0; text-align: center; font-size: 1.5rem; letter-spacing: -.01em; }
+    .sub { margin: 4px 0 22px; text-align: center; color: var(--muted); font-size: .95rem; }
+    label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+    input {
+      width: 100%; font: inherit; font-size: 1rem; padding: 13px 14px; margin-bottom: 14px;
+      border: 1.5px solid #D9D5C7; border-radius: 12px; background: #FFFDF8; color: var(--navy);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(249, 168, 0, .22); }
+    button {
+      width: 100%; font: inherit; font-weight: 700; font-size: 1rem; padding: 14px 16px; border: 0;
+      border-radius: 12px; background: var(--yellow); color: var(--navy); cursor: pointer;
+      transition: transform .12s ease, opacity .15s;
+    }
+    button:active { transform: scale(.97); }
+    button:disabled { opacity: .6; }
+    .error { min-height: 1.3em; margin: 0 0 10px; color: #B3261E; font-size: .9rem; text-align: center; }
+    .shake { animation: shake .4s; }
+    @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+    footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: .75rem; }
+    @media (prefers-reduced-motion: reduce) {
+      #splash img { animation: none; opacity: 1; transform: none; }
+      .card { transform: none; transition: opacity .3s; }
+      #splash { transition: opacity .2s, visibility .2s; }
+      .shake { animation: none; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <img src="icon.png" alt="POLAT R&amp;D logosu">
-    <h1>POLAT R&amp;D</h1>
-    <p>Santrifüj ve mekanik hesaplama araçları</p>
-  </header>
+  <div id="splash"><img src="icon.png" alt="POLAT R&amp;D"></div>
 
-  <main>
-    <section id="android" data-os="android">
-      <h2>Android</h2>
-      <p class="sub">Uygulamayı APK dosyası olarak indirip kurabilirsiniz.</p>
-      <a class="btn" href="polat-rd.apk" download="POLAT-RD.apk">APK'yı indir</a>
-      <ol>
-        <li>İndirme bitince bildirimden veya <b>İndirilenler</b> klasöründen dosyaya dokunun.</li>
-        <li>Telefon bilinmeyen kaynaklardan kurulum izni isterse <b>Ayarlar</b>'a dokunup izni verin.</li>
-        <li><b>Yükle</b>'ye dokunun. Play Protect uyarırsa <b>Yine de yükle</b> seçin.</li>
-      </ol>
-      <p class="note">Uygulama Play Store'da yayında olmadığı için bu uyarılar normaldir.</p>
-    </section>
-
-    <section id="ios" data-os="ios">
-      <h2>iPhone / iPad</h2>
-      <p class="sub">Web uygulaması olarak açılır ve ana ekrana eklenir.</p>
-      <a class="btn" href="app/">Uygulamayı aç</a>
-      <ol>
-        <li>Bu sayfayı <b>Safari</b>'de açın.</li>
-        <li><b>Paylaş</b> düğmesine (kare ve yukarı ok) dokunun.</li>
-        <li><b>Ana Ekrana Ekle</b>'yi seçin, <b>Ekle</b>'ye dokunun.</li>
-      </ol>
-      <p class="note">Ana ekrandaki POLAT R&amp;D simgesi tam ekran bir uygulama gibi açılır.</p>
-    </section>
-
-    <div class="tools">
-      <strong>İçindeki hesaplama araçları</strong>
-      <ul>
-        <li>G-Force (RCF)</li>
-        <li>Diferansiyel hız</li>
-        <li>Debi dönüştürücü</li>
-        <li>Kasnak hızı ve kasnak boyutu</li>
-        <li>Kayış uzunluğu</li>
-        <li>Santrifüj throughput</li>
-      </ul>
-    </div>
+  <main id="login">
+    <form class="card" id="form" autocomplete="on" novalidate>
+      <img class="logo" src="icon.png" alt="POLAT R&amp;D logosu">
+      <h1>POLAT R&amp;D</h1>
+      <p class="sub">Devam etmek için giriş yapın</p>
+      <label for="u">Kullanıcı adı</label>
+      <input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label for="p">Şifre</label>
+      <input id="p" name="password" type="password" autocomplete="current-password">
+      <p class="error" id="err" role="alert" aria-live="polite"></p>
+      <button type="submit" id="go">Giriş yap</button>
+      <footer>Sonuçlar mühendislik tahminidir; uygulama öncesi üretici bilgileriyle doğrulayın.</footer>
+    </form>
   </main>
-
-  <footer>Sonuçlar mühendislik tahminidir; uygulama öncesi üretici bilgileriyle doğrulayın.</footer>
 
   <script>
     (function () {
-      var ua = navigator.userAgent || '';
-      var isAndroid = /Android/i.test(ua);
-      var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      var os = isAndroid ? 'android' : (isIOS ? 'ios' : null);
-      if (!os) { return; }
-      var sections = document.querySelectorAll('section[data-os]');
-      var main = document.querySelector('main');
-      sections.forEach(function (s) {
-        if (s.getAttribute('data-os') === os) {
-          s.classList.add('suggested');
-          main.insertBefore(s, main.firstChild);
-        }
+      var USER_HASH = '1bd046a1f00a310a01cc8db710c3232aafeb632e018c863ba4a5910d8dcc76a2';
+      var PASS_HASH = '761859531bb883cc8145344d7062114944528b7c29eef9d97b81758dc6b5e300';
+      var APP = 'app/';
+      var KEY = 'polat_rd_auth';
+
+      function sha256(text) {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ('0' + b.toString(16)).slice(-2);
+          }).join('');
+        });
+      }
+
+      // Açılış ekranı kısa süre görünür, sonra giriş ekranına geçilir.
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(function () {
+        document.body.classList.add('ready');
+        var u = document.getElementById('u');
+        if (u && !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { u.focus(); }
+      }, reduce ? 500 : 1400);
+
+      var form = document.getElementById('form');
+      var err = document.getElementById('err');
+      var go = document.getElementById('go');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var user = document.getElementById('u').value.trim().toLowerCase();
+        var pass = document.getElementById('p').value;
+        go.disabled = true;
+        Promise.all([sha256(user), sha256(pass)]).then(function (h) {
+          if (h[0] === USER_HASH && h[1] === PASS_HASH) {
+            try { localStorage.setItem(KEY, '1'); } catch (x) {}
+            document.body.classList.remove('ready');
+            setTimeout(function () { location.href = APP; }, reduce ? 0 : 350);
+          } else {
+            err.textContent = 'Kullanıcı adı veya şifre hatalı.';
+            form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+            go.disabled = false;
+            document.getElementById('p').select();
+          }
+        }).catch(function () {
+          err.textContent = 'Giriş şu anda yapılamıyor. Sayfayı güvenli (https) adresten açın.';
+          go.disabled = false;
+        });
       });
+      form.addEventListener('input', function () { err.textContent = ''; });
     })();
   </script>
 </body>

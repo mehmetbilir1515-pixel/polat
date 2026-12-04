@@ -66,6 +66,10 @@ jobs:
           m['description'] = 'POLAT R&D hesaplama araçları'
           m['background_color'] = '#FAB802'
           m['theme_color'] = '#1A1C2B'
+          # Giriş sayfası (kök) ve uygulama (/app/) aynı PWA kapsamında olsun; aksi halde iPhone,
+          # giriş sayfasına geçerken tam ekrandan çıkıp adres çubuğu gösterir. Simge her zaman girişten açılır.
+          m['scope'] = '../'
+          m['start_url'] = '../'
           json.dump(m, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
           EOF
 

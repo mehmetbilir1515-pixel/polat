@@ -54,6 +54,9 @@ jobs:
           sed -i 's|<title>[^<]*</title>|<title>POLAT R\&amp;D</title>|' web/index.html
           sed -i 's|name="apple-mobile-web-app-title" content="[^"]*"|name="apple-mobile-web-app-title" content="POLAT R\&amp;D"|' web/index.html
           sed -i 's|name="description" content="[^"]*"|name="description" content="POLAT R\&amp;D hesaplama araçları"|' web/index.html
+          # Uygulama, 7 günlük oturum yoksa giriş sayfasına döner (site/auth.js).
+          cp site/auth.js web/auth.js
+          sed -i 's|</head>|<script src="auth.js"></script><script>if(!polatAuthValid()){location.replace("../");}</script></head>|' web/index.html
           python3 - <<'EOF'
           import json
           p = 'web/manifest.json'
@@ -85,6 +88,7 @@ jobs:
           cp -R build/web/. _site/app/
           cp build/app/outputs/flutter-apk/app-release.apk _site/polat-rd.apk
           cp site/index.html _site/index.html
+          cp site/auth.js _site/auth.js
           cp assets/icon/icon.png _site/icon.png
           touch _site/.nojekyll
           ls -la _site

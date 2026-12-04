@@ -91,12 +91,12 @@
     </form>
   </main>
 
+  <script src="auth.js"></script>
   <script>
     (function () {
       var USER_HASH = '1bd046a1f00a310a01cc8db710c3232aafeb632e018c863ba4a5910d8dcc76a2';
       var PASS_HASH = '761859531bb883cc8145344d7062114944528b7c29eef9d97b81758dc6b5e300';
       var APP = 'app/';
-      var KEY = 'polat_rd_auth';
 
       function sha256(text) {
         return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
@@ -105,6 +105,9 @@
           }).join('');
         });
       }
+
+      // 7 günlük oturum açıksa giriş istemeden uygulamaya geç.
+      if (polatAuthValid()) { location.replace(APP); return; }
 
       // Açılış ekranı kısa süre görünür, sonra giriş ekranına geçilir.
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -125,7 +128,7 @@
         go.disabled = true;
         Promise.all([sha256(user), sha256(pass)]).then(function (h) {
           if (h[0] === USER_HASH && h[1] === PASS_HASH) {
-            try { localStorage.setItem(KEY, '1'); } catch (x) {}
+            polatLogin();
             document.body.classList.remove('ready');
             setTimeout(function () { location.href = APP; }, reduce ? 0 : 350);
           } else {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../auth/logout.dart';
 import '../calculator_specs.dart';
 import '../design/motion.dart';
 import '../theme.dart';
@@ -268,6 +269,12 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.brightness_6_outlined),
             onPressed: () => _showThemePicker(context),
           ),
+          if (logoutSupported)
+            IconButton(
+              tooltip: 'Çıkış yap',
+              icon: const Icon(Icons.logout),
+              onPressed: logout,
+            ),
         ],
       ),
       body: ListView.separated(

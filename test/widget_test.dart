@@ -501,6 +501,8 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), '3000');
     await tester.enterText(find.byType(TextField).at(1), '2900');
     await tester.enterText(find.byType(TextField).at(2), '30');
+    await tester.ensureVisible(find.text('Hesapla'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hesapla'));
     await tester.pump();
     expect(find.text('3,33 RPM'), findsOneWidget);
@@ -518,14 +520,20 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), '3000');
     await tester.enterText(find.byType(TextField).at(1), '3,5');
     await tester.enterText(find.byType(TextField).at(2), '30');
+    await tester.ensureVisible(find.text('Hesapla'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hesapla'));
     await tester.pump();
     expect(find.text('2.895,00 RPM'), findsOneWidget);
 
     // Geri (ZSPN) tipinde aynı fark için negatif sonuç: hata görünür.
+    await tester.ensureVisible(find.byType(DropdownButton<String>).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButton<String>).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Geri (ZSPN)').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Hesapla'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hesapla'));
     await tester.pump();

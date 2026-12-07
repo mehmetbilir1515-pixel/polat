@@ -1,14 +1,12 @@
-name: Web (GitHub Pages)
+name: Web (GitHub Pages, KAPALI)
 
+# 2026-12-07: Yayın Vercel'e taşındı (vercel.yml). GitHub Pages'e artık yayın yapılmaz;
+# bu iş akışı yalnızca elle çalıştırılabilir ve sadece derleme/test yapar.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -101,16 +99,3 @@ jobs:
           touch _site/.nojekyll
           ls -la _site
 
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

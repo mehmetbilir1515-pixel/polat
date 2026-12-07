@@ -152,14 +152,11 @@ class _AutoDifferentialPanelState extends State<AutoDifferentialPanel> {
     );
   }
 
-  Widget _modelSection(BuildContext context) {
-    final theme = Theme.of(context);
-    return _section(
-      context,
-      'Model seçimi',
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+  /// Model seçici ve seçili modelin çalışma devri kutusu (Aktif parametreler kartının başında).
+  Widget _modelPicker(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
           KeyedSubtree(
             key: const ValueKey('auto-model-selector'),
             child: ModelSelector(
@@ -197,7 +194,19 @@ class _AutoDifferentialPanelState extends State<AutoDifferentialPanel> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  /// Model / maks. çalışma devri / maks. gövde devri tablosu (diferansiyel hız tablosunun altında).
+  Widget _modelTableSection(BuildContext context) {
+    final theme = Theme.of(context);
+    return _section(
+      context,
+      'Maks. çalışma ve gövde devirleri',
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Table(
             border: TableBorder.all(color: const Color(0xFFC9CED8)),
             columnWidths: const {0: FlexColumnWidth(1.1), 1: FlexColumnWidth(2), 2: FlexColumnWidth(2)},
@@ -313,26 +322,14 @@ class _AutoDifferentialPanelState extends State<AutoDifferentialPanel> {
   Widget _paramsSection(BuildContext context) {
     final theme = Theme.of(context);
     final p = _params;
-    const formulaStyle = TextStyle(color: ral5004, fontSize: 17, fontWeight: FontWeight.w800);
-    const defStyle = TextStyle(color: Color(0xFF3A4050), fontSize: 12, height: 1.4);
-    Widget def(Widget symbol, String text) => Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 34, child: Align(alignment: Alignment.centerRight, child: symbol)),
-              const SizedBox(width: 8),
-              Expanded(child: Text(text, style: defStyle)),
-            ],
-          ),
-        );
-    const symStyle = TextStyle(color: ral5004, fontSize: 14, fontWeight: FontWeight.w800);
     return _section(
       context,
       'Aktif parametreler',
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _modelPicker(context),
+          const SizedBox(height: 16),
           _paramRow('Nominal Helezon Motoru Hızı (@50 hz)', formatParam(p.motorRpm), const ValueKey('param-motor')),
           const SizedBox(height: 8),
           _paramRow('Şanzuman Çevrim Oranı', formatParam(p.ratio), const ValueKey('param-ratio')),
@@ -359,7 +356,32 @@ class _AutoDifferentialPanelState extends State<AutoDifferentialPanel> {
               key: const ValueKey('param-combo'),
             ),
           ),
-          const SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _formulaSection(BuildContext context) {
+    const formulaStyle = TextStyle(color: ral5004, fontSize: 17, fontWeight: FontWeight.w800);
+    const defStyle = TextStyle(color: Color(0xFF3A4050), fontSize: 12, height: 1.4);
+    Widget def(Widget symbol, String text) => Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 34, child: Align(alignment: Alignment.centerRight, child: symbol)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(text, style: defStyle)),
+            ],
+          ),
+        );
+    const symStyle = TextStyle(color: ral5004, fontSize: 14, fontWeight: FontWeight.w800);
+    return _section(
+      context,
+      'Diferansiyel hız formülü',
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Container(
             padding: const EdgeInsets.all(12),
             // Tek kenar çizgili çerçeve yuvarlak köşeyle birlikte kullanılamaz; köşe düz bırakıldı.
@@ -370,11 +392,6 @@ class _AutoDifferentialPanelState extends State<AutoDifferentialPanel> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'DİFERANSİYEL HIZ FORMÜLÜ',
-                  style: TextStyle(color: Color(0xFF5B6273), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8),
-                ),
-                const SizedBox(height: 8),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -748,13 +765,15 @@ class _AutoDifferentialPanelState extends State<AutoDifferentialPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _modelSection(context),
-        const SizedBox(height: 14),
         _paramsSection(context),
         const SizedBox(height: 14),
         _comboSection(context),
         const SizedBox(height: 14),
         _tableSection(context),
+        const SizedBox(height: 14),
+        _modelTableSection(context),
+        const SizedBox(height: 14),
+        _formulaSection(context),
       ],
     );
   }

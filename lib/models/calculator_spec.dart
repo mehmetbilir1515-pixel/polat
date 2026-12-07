@@ -67,6 +67,21 @@ typedef CalculateFn = List<ResultItem> Function(
   Map<String, String> choices,
 );
 
+/// Bir hesaplama modunun (seçim alanının bir değeri) tanımdan değil özel bir arayüzle çalışması.
+/// Bu mod seçiliyken yalnızca [choiceKey] seçim alanı ve [builder] görünür; diğer alanlar,
+/// "Hesapla" ve "Sıfırla" düğmeleri gizlenir.
+class CustomModeSpec {
+  const CustomModeSpec({
+    required this.choiceKey,
+    required this.value,
+    required this.builder,
+  });
+
+  final String choiceKey;
+  final String value;
+  final WidgetBuilder builder;
+}
+
 /// Bir hesaplama aracının arayüz tanımı.
 class CalculatorSpec {
   CalculatorSpec({
@@ -77,6 +92,7 @@ class CalculatorSpec {
     required this.numberFields,
     required this.calculate,
     this.choiceFields = const [],
+    this.customMode,
   });
 
   final String id;
@@ -88,4 +104,7 @@ class CalculatorSpec {
 
   /// Sayısal değerler hesaplama birimine (taban birim) çevrilmiş olarak gelir.
   final CalculateFn calculate;
+
+  /// Verilirse bir mod özel arayüzle çalışır (örn. diferansiyel hız "Otomatik Mod").
+  final CustomModeSpec? customMode;
 }

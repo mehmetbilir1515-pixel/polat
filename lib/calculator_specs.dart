@@ -8,6 +8,7 @@ import 'calculators/pulley.dart';
 import 'calculators/throughput.dart';
 import 'format.dart';
 import 'models/calculator_spec.dart';
+import 'widgets/auto_differential_panel.dart';
 
 const _single = UnitOption('', 1);
 
@@ -93,18 +94,25 @@ final List<CalculatorSpec> calculatorSpecs = [
     },
   ),
 
-  // 2) Diferansiyel hız (iki hesaplama modu)
+  // 2) Diferansiyel hız (Otomatik Mod + iki elle hesaplama modu)
   CalculatorSpec(
     id: 'differential-speed',
     title: 'Diferansiyel Hız Hesaplayıcı',
     description:
-        'Tambur ile helezon arasındaki hız farkını hesaplar; ya da hedef diferansiyel hız için gereken helezon devrini verir.',
+        'Otomatik modda model ve kombinasyon seçerek tüm diferansiyel hız tablosunu görün; elle modlarda tambur ile helezon arasındaki hız farkını ya da hedef diferansiyel hız için gereken helezon devrini hesaplayın.',
     icon: Icons.compare_arrows,
+    customMode: CustomModeSpec(
+      choiceKey: 'mode',
+      value: 'auto',
+      builder: (_) => const AutoDifferentialPanel(),
+    ),
     choiceFields: const [
       ChoiceFieldSpec(
         key: 'mode',
         label: 'Hesaplama modu',
+        defaultValue: 'auto',
         options: [
+          ChoiceOption('auto', 'Otomatik Mod'),
           ChoiceOption('diff', 'Diferansiyel hızı hesapla'),
           ChoiceOption('back', 'Helezon devrini hesapla'),
         ],

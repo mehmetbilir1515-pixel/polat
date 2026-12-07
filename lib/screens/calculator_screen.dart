@@ -56,6 +56,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   bool _isVisible(NumberFieldSpec field) => _showRule(field.showWhen);
 
+  /// Özel arayüzlü mod (örn. Otomatik Mod) seçili mi.
+  bool get _inCustomMode {
+    final custom = widget.spec.customMode;
+    return custom != null && _choices[custom.choiceKey] == custom.value;
+  }
+
   void _calculate() {
     FocusScope.of(context).unfocus();
     final numbers = <String, double>{};
@@ -91,7 +97,13 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       for (final controller in _controllers.values) {
         controller.clear();
       }
+      // Seçili hesaplama modu (örn. elle mod) korunur; yalnızca diğer seçimler başa döner.
+      final modeKey = widget.spec.customMode?.choiceKey;
+      final keptMode = modeKey == null ? null : _choices[modeKey];
       _resetSelections();
+      if (modeKey != null && keptMode != null) {
+        _choices[modeKey] = keptMode;
+      }
       _results = null;
       _error = null;
     });
@@ -247,25 +259,39 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 style: theme.textTheme.bodyMedium?.copyWith(color: mutedColor(context), height: 1.4),
               ),
               const SizedBox(height: 16),
-              for (final field in spec.choiceFields.where((f) => _showRule(f.showWhen)))
+              // Özel arayüzlü modda (örn. Otomatik Mod) yalnızca mod seçimi görünür.
+              for (final field in spec.choiceFields.where(
+                (f) => _inCustomMode ? f.key == spec.customMode!.choiceKey : _showRule(f.showWhen),
+              ))
                 _buildChoiceField(field),
-              for (final field in spec.numberFields.where(_isVisible)) _buildNumberField(field),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _calculate,
-                      child: const Text('Hesapla'),
+              if (spec.customMode != null)
+                // Mod değişince seçimler kaybolmasın diye ağaçta tutulur, yalnızca gizlenir.
+                Offstage(
+                  offstage: !_inCustomMode,
+                  child: TickerMode(
+                    enabled: _inCustomMode,
+                    child: spec.customMode!.builder(context),
+                  ),
+                ),
+              if (!_inCustomMode) ...[
+                for (final field in spec.numberFields.where(_isVisible)) _buildNumberField(field),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: _calculate,
+                        child: const Text('Hesapla'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  OutlinedButton(
-                    onPressed: _reset,
-                    child: const Text('Sıfırla'),
-                  ),
-                ],
-              ),
-              if (_error != null)
+                    const SizedBox(width: 12),
+                    OutlinedButton(
+                      onPressed: _reset,
+                      child: const Text('Sıfırla'),
+                    ),
+                  ],
+                ),
+              ],
+              if (!_inCustomMode && _error != null)
                 Container(
                   margin: const EdgeInsets.only(top: 16),
                   padding: const EdgeInsets.all(14),
@@ -287,7 +313,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ],
                   ),
                 ),
-              if (_results != null) _buildResults(context),
+              if (!_inCustomMode && _results != null) _buildResults(context),
             ],
           ),
         ),

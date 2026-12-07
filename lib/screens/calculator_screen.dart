@@ -264,15 +264,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 (f) => _inCustomMode ? f.key == spec.customMode!.choiceKey : _showRule(f.showWhen),
               ))
                 _buildChoiceField(field),
-              if (spec.customMode != null)
-                // Mod değişince seçimler kaybolmasın diye ağaçta tutulur, yalnızca gizlenir.
-                Offstage(
-                  offstage: !_inCustomMode,
-                  child: TickerMode(
-                    enabled: _inCustomMode,
-                    child: spec.customMode!.builder(context),
-                  ),
-                ),
+              if (_inCustomMode) spec.customMode!.builder(context),
               if (!_inCustomMode) ...[
                 for (final field in spec.numberFields.where(_isVisible)) _buildNumberField(field),
                 Row(

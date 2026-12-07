@@ -594,22 +594,18 @@ void main() {
     expect(tester.widget<Text>(find.descendant(of: find.byKey(const ValueKey('rpm-13')), matching: find.byType(Text))).data, '3000');
   });
 
-  testWidgets('Diferansiyel hız: elle modlara geçip Otomatik Mod\'a dönünce seçim korunur', (tester) async {
+  testWidgets('Diferansiyel hız: elle modlara geçilir, Sıfırla modu değiştirmez, Otomatik Mod\'a dönülür', (tester) async {
     await tester.pumpWidget(const PolatApp());
     await _openHomeTile(tester, 'Diferansiyel Hız Hesaplayıcı');
 
     Future<void> pickMode(String label) async {
-      await tester.ensureVisible(find.byType(DropdownButton<String>).first);
-      await tester.pumpAndSettle();
       await tester.tap(find.byType(DropdownButton<String>).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text(label).last);
       await tester.pumpAndSettle();
     }
 
-    await tester.ensureVisible(find.byKey(const ValueKey('combo-1')));
-    await tester.tap(find.byKey(const ValueKey('combo-1')));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('combo-1')), findsOneWidget); // Otomatik Mod görünür
 
     await pickMode('Helezon devrini hesapla');
     expect(find.widgetWithText(TextField, 'Diferansiyel hız'), findsOneWidget);
@@ -622,8 +618,9 @@ void main() {
 
     await pickMode('Otomatik Mod');
     expect(find.widgetWithText(TextField, 'Diferansiyel hız'), findsNothing);
+    expect(find.text('Hesapla'), findsNothing);
     final combo = tester.widget<Text>(find.byKey(const ValueKey('param-combo'))).textSpan!.toPlainText();
-    expect(combo, 'Seçili kombinasyon: ZSPN621/129'); // S530 2. kombinasyon
+    expect(combo, 'Seçili kombinasyon: ZSPN619/129'); // S530 1. kombinasyon (varsayılan)
   });
 
   testWidgets('Kütle denkliği ekranı örnek değerlerle sonuç gösterir', (tester) async {

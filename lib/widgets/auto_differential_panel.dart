@@ -727,7 +727,7 @@ class _AutoDifferentialPanelState extends State<AutoDifferentialPanel> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                left,
+                SizedBox(width: _drumW, child: left),
                 Expanded(child: right),
               ],
             ),

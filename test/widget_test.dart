@@ -34,6 +34,25 @@ void main() {
     expect(find.text('Dekantör Model Değerleri'), findsOneWidget); // 2. ekran
   });
 
+  testWidgets('İmza: ana ekran listesinin altında ve Görünüm menüsünde "Designed by Mehmet Bilir" görünür', (tester) async {
+    await tester.pumpWidget(const PolatApp());
+
+    String plain(Finder f) => tester.widget<Text>(f).textSpan!.toPlainText();
+    final signature = find.byKey(const ValueKey('designer-signature'));
+
+    // Liste tembel kurulur: en alta kaydırınca imza görünür.
+    await tester.scrollUntilVisible(signature, 300, scrollable: find.byType(Scrollable).first);
+    expect(plain(signature), 'Designed by Mehmet Bilir');
+
+    // Görünüm menüsünde de küçük imza vardır.
+    await tester.scrollUntilVisible(find.byTooltip('Görünüm'), -300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byTooltip('Görünüm'));
+    await tester.pumpAndSettle();
+    final inSheet = find.descendant(of: find.byType(BottomSheet), matching: signature);
+    expect(inSheet, findsOneWidget);
+    expect(plain(inSheet), 'Designed by Mehmet Bilir');
+  });
+
   test('Ana ekran sırası kullanıcının belirlediği sıradadır (14 ekran)', () {
     // Kasnak boyutu ve kasnak hızı tek ekranda birleşti (9. ekran).
     const expected = [

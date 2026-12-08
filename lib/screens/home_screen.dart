@@ -6,6 +6,7 @@ import '../calculator_specs.dart';
 import '../design/motion.dart';
 import '../theme.dart';
 import '../theme_controller.dart';
+import '../widgets/designer_signature.dart';
 import 'bearing_lubrication_screen.dart';
 import 'calculator_screen.dart';
 import 'decanter_3000g_screen.dart';
@@ -234,6 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     setThemeMode(s.first);
                   },
                 ),
+                const DesignerSignature(topPadding: 20),
               ],
             ),
           ),
@@ -284,9 +286,12 @@ class _HomeScreenState extends State<HomeScreen> {
           16,
           24 + MediaQuery.paddingOf(context).bottom,
         ),
-        itemCount: entries.length,
+        // Son öğe: uygulama imzası (kartlardan ayrı, listenin en altında).
+        itemCount: entries.length + 1,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) => _tile(context, entries[index], index),
+        itemBuilder: (context, index) => index == entries.length
+            ? const Padding(padding: EdgeInsets.only(top: 8), child: DesignerSignature())
+            : _tile(context, entries[index], index),
       ),
     );
   }

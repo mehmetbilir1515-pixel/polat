@@ -71,6 +71,9 @@
     .shake { animation: shake .4s; }
     @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
     footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: .75rem; }
+    .sig { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #EFEBDD; text-align: center;
+           font-size: .68rem; letter-spacing: .08em; color: #9A9CAA; }
+    .sig b { font-weight: 600; color: #6F7285; letter-spacing: .06em; }
     @media (prefers-reduced-motion: reduce) {
       #splash img { animation: none; opacity: 1; transform: none; }
       .card { transform: none; transition: opacity .3s; }
@@ -94,6 +97,7 @@
       <p class="error" id="err" role="alert" aria-live="polite"></p>
       <button type="submit" id="go">Giriş yap</button>
       <footer>Sonuçlar mühendislik tahminidir; uygulama öncesi üretici bilgileriyle doğrulayın.</footer>
+      <p class="sig">Designed by <b>Mehmet Bilir</b></p>
     </form>
   </main>
 

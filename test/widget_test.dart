@@ -924,6 +924,9 @@ void main() {
   });
 
   testWidgets('Tolerans Zinciri: varsayılan H7/g6, hızlı geçme ve standart geçme uygulama', (tester) async {
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const PolatApp());
     await _openHomeTile(tester, 'Tolerans Zinciri');
 

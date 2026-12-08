@@ -61,7 +61,7 @@ void main() {
       expect(gradeRange(isHole: true, letter: 'P'), (6, 7));
       expect(gradeRange(isHole: false, letter: 'k'), (5, 8));
       expect(gradeRange(isHole: false, letter: 'g'), (5, 11));
-      expect(holeSpec('H', 7, 0.5), isNull);
+      expect(holeSpec('H', 7, 4000), isNull);
       expect(holeSpec('P', 8, 25), isNull);
       expect(parseDesignation('H7')!.grade, 7);
       expect(parseDesignation('js11')!.letter, 'js');

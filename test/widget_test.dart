@@ -53,7 +53,7 @@ void main() {
     expect(plain(inSheet), 'Designed by Mehmet Bilir');
   });
 
-  test('Ana ekran sırası kullanıcının belirlediği sıradadır (14 ekran)', () {
+  test('Ana ekran sırası kullanıcının belirlediği sıradadır (15 ekran)', () {
     // Kasnak boyutu ve kasnak hızı tek ekranda birleşti (9. ekran).
     const expected = [
       'Zeytinyağı Dekantör Çalışma Parametreleri',
@@ -62,6 +62,7 @@ void main() {
       'Dekantör Şanzıman Motor Bilgisi',
       'Şanzıman Tork ve Yağlama Bilgisi',
       'G-Force (RCF) Hesaplayıcı',
+      'Tolerans Zinciri',
       'Dekantör Motor Dönüş Yönü',
       'Kayış Uzunluğu Hesaplayıcı',
       'Kasnak Hesaplayıcı',
@@ -920,5 +921,29 @@ void main() {
     await tester.enterText(find.byType(TextField).at(5), '1');
     await tester.pump();
     expect(find.textContaining('Kek kuru katı oranı'), findsOneWidget);
+  });
+
+  testWidgets('Tolerans Zinciri: varsayılan H7/g6, hızlı geçme ve standart geçme uygulama', (tester) async {
+    await tester.pumpWidget(const PolatApp());
+    await _openHomeTile(tester, 'Tolerans Zinciri');
+
+    // Varsayılan Ø25 H7/g6: boşluklu geçme, 7–41 µm (HTML ile aynı).
+    expect(find.byKey(const Key('fit-kind')), findsOneWidget);
+    expect(find.text('Boşluklu geçme'), findsOneWidget);
+    expect(find.text('7–41'), findsOneWidget);
+    expect(find.text('Ø25 H7/g6'), findsOneWidget);
+
+    // Hızlı geçme: H7/p6 sıkı geçmedir.
+    await tester.ensureVisible(find.byKey(const Key('quick-H7/p6')));
+    await tester.tap(find.byKey(const Key('quick-H7/p6')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sıkı geçme'), findsOneWidget);
+    expect(find.text('Ø25 H7/p6'), findsOneWidget);
+
+    // Geçersiz nominal ölçü hata gösterir.
+    await tester.enterText(find.byKey(const Key('nominal-field')), '4000');
+    await tester.pumpAndSettle();
+    expect(find.text('Hesaplanamadı'), findsOneWidget);
+    expect(find.textContaining('1–3.150 mm aralığında'), findsWidgets);
   });
 }

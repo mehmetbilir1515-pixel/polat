@@ -16,6 +16,7 @@ import 'gearbox_torque_screen.dart';
 import 'mass_balance_screen.dart';
 import 'olive_decanter_params_screen.dart';
 import 'rotation_direction_screen.dart';
+import 'tolerance_chain_screen.dart';
 
 /// Ana ekrandaki bir kart: özel ekran ya da tanımdan üretilen hesaplayıcı.
 typedef HomeEntry = ({
@@ -69,6 +70,13 @@ List<HomeEntry> buildHomeEntries() => [
       ),
       // 5
       _fromSpec('g-force'),
+      // 5b: Tolerans Zinciri (G-Force'un hemen altında)
+      (
+        icon: Icons.straighten,
+        title: 'Tolerans Zinciri',
+        subtitle: 'ISO 286 delik / mil geçme analizi: boşluk, sıkılık, tolerans bölgeleri ve standart geçmeler.',
+        screen: () => const ToleranceChainScreen(),
+      ),
       // 6
       (
         icon: Icons.rotate_right,

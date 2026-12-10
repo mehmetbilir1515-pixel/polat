@@ -70,9 +70,48 @@ function memoryStore(now = () => Date.now()) {
   };
 }
 
+// Kendi sunucusunda çalıştırmak için: bellek deposu + JSON dosyasına kalıcı kayıt (tek süreç).
+// Yalnızca yazan komutlar dosyaya yazılır (kısa gecikmeyle, atomik: geçici dosya + yeniden adlandırma).
+const WRITES = new Set(['SET', 'DEL', 'INCR', 'EXPIRE', 'HSET', 'HDEL']);
+function fileStore(file, now = () => Date.now()) {
+  const fs = require('fs');
+  const path = require('path');
+  const inner = memoryStore(now);
+  try {
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    for (const [k, e] of saved) {
+      if (!e.exp || e.exp > now()) inner.data.set(k, e);
+    }
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw new Error(`Veri dosyası okunamadı (${file}): ${e.message}`);
+  }
+  let timer = null;
+  const flush = () => {
+    timer = null;
+    const tmp = file + '.tmp';
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(tmp, JSON.stringify([...inner.data.entries()]), { mode: 0o600 });
+    fs.renameSync(tmp, file);
+  };
+  return {
+    data: inner.data,
+    flush,
+    async cmd(...a) {
+      const r = await inner.cmd(...a);
+      if (WRITES.has(String(a[0]).toUpperCase()) && !timer) timer = setTimeout(flush, 200);
+      return r;
+    },
+  };
+}
+
 let shared;
 function getStore() {
   if (shared) return shared;
+  if (process.env.POLAT_DATA_FILE) {
+    shared = fileStore(process.env.POLAT_DATA_FILE);
+    process.on('exit', () => shared.flush());
+    return shared;
+  }
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
   if (!url || !token) throw new Error('Veritabanı ayarı yok (UPSTASH_REDIS_REST_URL / _TOKEN).');
@@ -80,4 +119,4 @@ function getStore() {
   return shared;
 }
 
-module.exports = { restStore, memoryStore, getStore };
+module.exports = { restStore, memoryStore, fileStore, getStore };

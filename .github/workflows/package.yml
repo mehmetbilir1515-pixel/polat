@@ -78,7 +78,8 @@ jobs:
           cp assets/icon/icon.png $P/public/icon.png
           echo "window.POLAT_API = 'api/';" > $P/public/config.js
           cp -R api $P/public/api
-          cp server/server.js server/.env.example server/README-KURULUM.md $P/
+          cp server/server.js server/README-KURULUM.md $P/
+          cp server/env.example $P/.env.example
           echo '{"name": "polat-rd", "private": true, "scripts": {"start": "node server.js"}, "engines": {"node": ">=18"}}' > $P/package.json
           # Güvenlik: pakette gizli değer olmamalı
           if grep -rIlE "ADMIN_PASSWORD=.+|SEED_SECRET=.+" $P; then echo "::error::Pakette gizli değer bulundu"; exit 1; fi
